@@ -1,0 +1,365 @@
+0<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة كشف الرقم السري</title>
+    <style>
+        /* CSS مدمج وبسيط لضمان التوافقية */
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        
+        /* الأنماط الأساسية */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        /* حاوية اللعبة */
+        #game-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-top: 8px solid #4f46e5; /* لون بنفسجي لـ indigo-700 */
+            position: relative;
+            transition: all 0.5s;
+        }
+
+        /* عبارة الاسم */
+        #author-name {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #f97316; /* لون برتقالي لـ orange-500 */
+        }
+
+        /* عنوان التطبيق */
+        h1 {
+            font-size: 28px;
+            font-weight: 900;
+            text-align: center;
+            color: #1f2937; /* لون غامق لـ gray-900 */
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-top: 10px; /* لإعطاء مساحة لعبارة الاسم */
+        }
+
+        /* صندوق التعليمات */
+        #instructions-box {
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-color: #eff6ff; /* لون فاتح لـ indigo-50 */
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #c7d2fe; /* لون لـ indigo-200 */
+            margin-bottom: 32px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        #instruction-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #374151; /* لون لـ gray-700 */
+            line-height: 1.6;
+        }
+
+        #sub-text {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6b7280; /* لون لـ gray-500 */
+        }
+
+        /* صندوق النتيجة */
+        #result-box {
+            text-align: center;
+            padding: 32px;
+            border-radius: 12px;
+            background-color: #d1fae5; /* لون فاتح لـ green-100 */
+            border: 4px solid #10b981; /* لون لـ green-600 */
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        #result-box p:first-child {
+            font-size: 24px;
+            font-weight: bold;
+            color: #065f46; /* لون لـ green-800 */
+            margin-bottom: 16px;
+        }
+
+        #final-result {
+            font-size: 80px;
+            font-weight: 900;
+            color: #059669; /* لون لـ green-700 */
+        }
+
+        /* زر الإجراء */
+        #next-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 24px;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            background-color: #4f46e5; /* لون لـ indigo-600 */
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.4);
+        }
+
+        #next-button:hover:not(:disabled) {
+            background-color: #4338ca; /* لون لـ indigo-700 */
+            transform: scale(1.01);
+        }
+        
+        #next-button:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        #next-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* أنماط الوميض (تأثير لطيف) */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-custom {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* تعديل الإطار عند عرض النتيجة */
+        .border-success {
+            border-top-color: #10b981 !important; /* لون لـ green-600 */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الحاوية الرئيسية للتطبيق -->
+    <div id="game-container">
+        
+        <!-- عبارة "By AnesRef" -->
+        <div id="author-name" dir="ltr">
+            By AnesRef
+        </div>
+
+        <h1 dir="rtl">
+            🔮 برنامج كشف السر الرياضي 🧠
+        </h1>
+
+        <!-- منطقة عرض التعليمات -->
+        <div id="instructions-box" dir="rtl">
+            <p id="instruction-text"></p>
+            <span id="sub-text" style="display: none;"></span>
+        </div>
+
+        <!-- منطقة الكشف عن النتيجة (مخفية في البداية) -->
+        <div id="result-box" style="display: none;">
+            <p>الرقم السري الذي تبقى لديك في عقلك هو...</p>
+            <p id="final-result"></p>
+        </div>
+
+        <!-- زر الانتقال/التحقق -->
+        <button id="next-button">
+        </button>
+    </div>
+
+    <script>
+        // المتغيرات العالمية وعناصر DOM
+        const instructionText = document.getElementById('instruction-text');
+        const subText = document.getElementById('sub-text');
+        const nextButton = document.getElementById('next-button');
+        const resultBox = document.getElementById('result-box');
+        const instructionsBox = document.getElementById('instructions-box');
+        const finalResultDisplay = document.getElementById('final-result');
+        const gameContainer = document.getElementById('game-container');
+
+        // المتغيرات التي تتغير في كل جولة
+        let addedNumber = 0; 
+        let finalResult = 0; 
+        let currentStep = 0;
+        let steps = []; 
+
+        /**
+         * توليد رقم عشوائي زوجي (من 2 إلى 20).
+         */
+        function getRandomEvenNumber(min, max) {
+            const minHalf = Math.ceil(min / 2);
+            const maxHalf = Math.floor(max / 2);
+            const randomHalf = Math.floor(Math.random() * (maxHalf - minHalf + 1)) + minHalf;
+            return randomHalf * 2;
+        }
+
+        /**
+         * إعداد مصفوفة الخطوات الديناميكية.
+         */
+        function getSteps(numberA) {
+            return [
+                {
+                    text: "مرحبًا بك في لعبة كشف السر! اختر رقمًا سريًا (صحيحًا وموجبًا) في عقلك واحتفظ به. لا تخبرني به!",
+                    sub: "تذكر أن الرقم يجب أن يكون في عقلك فقط.",
+                    button: "هيا نبدأ: الرقم السري جاهز"
+                },
+                {
+                    text: "الخطوة 1: اضرب الرقم السري الذي اخترته في <strong>2</strong>.",
+                    sub: "احتفظ بالنتيجة في عقلك.",
+                    button: "الخطوة التالية"
+                },
+                {
+                    text: `الخطوة 2: أضف الرقم العشوائي <strong>${numberA}</strong> إلى الناتج الحالي.`,
+                    sub: `هذا الرقم ( ${numberA} ) هو مفتاح السر في هذه الجولة.`,
+                    button: "الخطوة التالية"
+                },
+                {
+                    text: "الخطوة 3: اقسم الناتج الحالي على <strong>2</strong>.",
+                    sub: "لا تقلق، بما أن الرقم المضاف كان زوجيًا، فالناتج لن يكون به كسر.",
+                    button: "الخطوة التالية"
+                },
+                {
+                    text: "الخطوة 4 والأخيرة: اطرح الرقم السري الأصلي الذي اخترته في البداية من الناتج الحالي.",
+                    sub: "اطرح فقط الرقم الذي بدأنا به (X).",
+                    button: "الكشف عن السر!"
+                },
+                {
+                    text: "جاري تجميع وحل المعادلة الرياضية السرية في عقلك... ⏳",
+                    sub: "",
+                    button: "عرض النتيجة",
+                    delay: 2500 
+                },
+                {
+                    text: "لقد انتهينا من الحسابات السرية...",
+                    sub: "اضغط لعرض النتيجة أو ابدأ جولة جديدة برقم عشوائي مختلف.",
+                    button: "ابدأ جولة جديدة",
+                    isFinal: true
+                }
+            ];
+        }
+
+        /**
+         * تهيئة اللعبة أو إعادة تشغيلها بالكامل.
+         */
+        function startGame() {
+            // نطاق الأرقام الجديدة (من 2 إلى 20، زوجي)
+            const MIN_RANDOM = 2;
+            const MAX_RANDOM = 20;
+
+            // 1. توليد رقم جديد
+            addedNumber = getRandomEvenNumber(MIN_RANDOM, MAX_RANDOM);
+            finalResult = addedNumber / 2;
+            steps = getSteps(addedNumber); 
+            currentStep = 0;
+
+            // 2. ضبط حالة الواجهة
+            instructionsBox.style.display = 'flex';
+            resultBox.style.display = 'none';
+            gameContainer.classList.remove('border-success');
+            gameContainer.style.borderTopColor = '#4f46e5';
+
+            finalResultDisplay.classList.remove('animate-pulse-custom');
+
+            // 3. تحديث واجهة المستخدم للخطوة 0
+            updateUI();
+            
+            console.log(`بدء جولة جديدة. رقم الإضافة: ${addedNumber}. النتيجة المتوقعة: ${finalResult}.`);
+        }
+
+        /**
+         * تحديث واجهة المستخدم بالتعليمات الخاصة بالخطوة الحالية.
+         */
+        function updateUI() {
+            if (currentStep >= steps.length) {
+                return;
+            }
+
+            const step = steps[currentStep];
+
+            // تحديث نصوص التعليمات والزر
+            instructionText.innerHTML = step.text;
+            nextButton.textContent = step.button;
+            subText.textContent = step.sub;
+
+            if (step.sub) {
+                subText.style.display = 'block';
+            } else {
+                subText.style.display = 'none';
+            }
+
+
+            // الكشف عن النتيجة في الخطوة الأخيرة
+            if (step.isFinal) {
+                // إظهار صندوق النتيجة وتغيير لون الإطار
+                instructionsBox.style.display = 'none';
+                resultBox.style.display = 'block';
+                gameContainer.style.borderTopColor = '#10b981';
+
+                // عرض النتيجة مع الوميض
+                finalResultDisplay.textContent = finalResult;
+                finalResultDisplay.classList.add('animate-pulse-custom');
+
+            } else {
+                // إخفاء النتيجة واستمرار التعليمات
+                instructionsBox.style.display = 'flex';
+                resultBox.style.display = 'none';
+            }
+        }
+
+        /**
+         * الانتقال إلى الخطوة التالية في اللعبة.
+         */
+        function nextStep() {
+            // إذا كانت الخطوة النهائية، ابدأ اللعبة من جديد
+            if (currentStep === steps.length - 1) {
+                startGame();
+                return;
+            }
+
+            // الانتقال إلى الخطوة التالية
+            currentStep++;
+            const step = steps[currentStep];
+
+            // التعامل مع خطوة الانتظار (التحليل)
+            if (step.delay) {
+                nextButton.disabled = true;
+                nextButton.style.opacity = '0.6';
+                nextButton.style.cursor = 'not-allowed';
+                
+                setTimeout(() => {
+                    updateUI();
+                    nextButton.disabled = false;
+                    nextButton.style.opacity = '1';
+                    nextButton.style.cursor = 'pointer';
+                }, step.delay);
+            } else {
+                updateUI();
+            }
+        }
+
+        // الاستماع لحدث الضغط على الزر
+        nextButton.addEventListener('click', nextStep);
+
+        // *** FIX: استدعاء الدالة مباشرة لضمان بدء التشغيل الفوري ***
+        startGame();
+
+    </script>
+</body>
+</html>
+
